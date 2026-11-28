@@ -59,7 +59,13 @@ flowchart LR
 
 The Chinese pages use Noto Sans SC (Source Han Sans), the Chinese companion to Source Sans. Google Fonts doesn't load in mainland China, so the site serves its own copy, trimmed to the characters the Chinese pages and `site.js` use (about 300KB for every weight from light to bold). The build fingerprints it like the other files.
 
-After adding Chinese text, remake it, or new characters show in the reader's system font:
+After adding Chinese text, remake it, or new characters show in the reader's system font. To see whether any character is missing, run this from the repo with the virtual environment from step 2 below (it prints `none` when the font covers everything):
+
+```bash
+.venv/Scripts/python -I -c "import glob; from fontTools.ttLib import TTFont; c=TTFont('fonts/noto-sans-sc.woff2').getBestCmap(); t=''.join(open(f,encoding='utf-8').read() for f in glob.glob('zh/*.html')+['site.js']); print(''.join(sorted({x for x in t if ord(x)>0x2E7F and ord(x) not in c})) or 'none')"
+```
+
+To remake it:
 
 1. Download `NotoSansSC[wght].ttf` (about 18MB) once from https://github.com/google/fonts/tree/main/ofl/notosanssc. Keep it outside the repo.
 2. Create the project's virtual environment once, then run the script:

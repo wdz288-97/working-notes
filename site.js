@@ -156,23 +156,41 @@
         node.style.setProperty('--i', order++);
         svg.appendChild(node);
       }
+      var cx = 220;
+      var cy = 276;
+      var R = 84;
+      // Each way in stops well short of the circle and points at its centre, so it reads as entering the loop
+      // as a whole. Arrows that touched the circle looked as if each one fed a different stage.
+      var WAY_END_R = 114;
+      function wayInArrow(startX, angleDeg) {
+        var a = angleDeg * Math.PI / 180;
+        var endX = cx + WAY_END_R * Math.sin(a);
+        var endY = cy - WAY_END_R * Math.cos(a);
+        var away = [Math.sin(a), -Math.cos(a)]; // from the tip, away from the centre
+        function point(x, y) { return x.toFixed(1) + ' ' + y.toFixed(1); }
+        function wing(turn) {
+          var c = Math.cos(turn);
+          var s = Math.sin(turn);
+          return point(endX + 10 * (away[0] * c - away[1] * s), endY + 10 * (away[0] * s + away[1] * c));
+        }
+        var pull = 40; // how far the last control point sits behind the tip, so the line arrives heading for the centre
+        var line = 'M' + point(startX, 116) + 'C' + point(startX, 150) + ' ' + point(endX + pull * away[0], endY + pull * away[1]) + ' ' + point(endX, endY);
+        return line + 'M' + wing(0.5) + 'L' + point(endX, endY) + 'L' + wing(-0.5);
+      }
       var ways = [
-        { icon: 'kpi', lines: say(['An owned KPI', 'moves'], ['自己负责的', '指标有变化']), cx: 70, path: 'M70 116C70 170 120 205 158 213', head: 'M149 206l9 7l-10 3' },
-        { icon: 'ticket', lines: say(['Another team', 'makes a request'], ['其他团队', '提出需求']), cx: 220, path: 'M220 116V184', head: 'M214 177l6 7l6-7' },
-        { icon: 'idea', lines: say(['A team starts', 'an initiative'], ['团队启动', '专项项目']), cx: 370, path: 'M370 116C370 170 320 205 282 213', head: 'M291 206l-9 7l10 3' }
+        { icon: 'kpi', lines: say(['An owned KPI', 'moves'], ['自己负责的', '指标有变化']), cx: 70, angle: -40 },
+        { icon: 'ticket', lines: say(['Another team', 'makes a request'], ['其他团队', '提出需求']), cx: 220, angle: 0 },
+        { icon: 'idea', lines: say(['A team starts', 'an initiative'], ['团队启动', '专项项目']), cx: 370, angle: 40 }
       ];
       ways.forEach(function (w) {
         onLoad(icon(w.icon, { x: w.cx - 26, y: 8, width: 52, height: 52, class: 'ico draw' }));
         var label = svgEl('text', { x: w.cx, y: 82, 'text-anchor': 'middle' });
         w.lines.forEach(function (line, j) { label.appendChild(svgEl('tspan', { x: w.cx, dy: j === 0 ? 0 : 18 }, line)); });
         onLoad(label);
-        onLoad(drawn(svgEl('path', { d: w.path + w.head })));
+        onLoad(drawn(svgEl('path', { d: wayInArrow(w.cx, w.angle) })));
       });
-      var cx = 220;
-      var cy = 276;
       // Read like the strip above the story: Plan top left, then clockwise through Do, Check and Act, each arc
       // ending in an arrowhead. Names sit towards the sides, clear of the arrows coming in from above.
-      var R = 84;
       var ARCS = [[276, 354], [6, 84], [96, 174], [186, 264]];
       var LABEL_ANGLES = [290, 70, 110, 250];
       function arcHead(endDeg) {

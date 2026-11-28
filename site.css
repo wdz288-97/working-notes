@@ -53,6 +53,11 @@ body {
 .wrap { max-width: 1140px; margin: 0 auto; }
 h1, h2, h3, h4 { font-family: var(--font-sans); color: var(--ink); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
 p { margin: 0; }
+/* Paragraphs avoid a one-word (or, in Chinese, one-character) last line. English stays ragged right; Chinese body text is justified, as in Chinese print, except reference lines (sources, book authors, footer), whose English names would open wide gaps. :where keeps the specificity low so any class can override it. */
+p, li, dd { text-wrap: pretty; }
+:where(:lang(zh)) :is(p, li) { text-align: justify; }
+:where(:lang(zh)) :is(.sources li, p.by, footer p) { text-align: start; }
+.nowrap { white-space: nowrap; }
 a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
@@ -551,9 +556,23 @@ footer { margin-top: clamp(28px, 4vw, 40px); padding-top: 22px; border-top: 1px 
 .toc-num { font-size: 1.6rem; font-weight: 300; line-height: 1; color: var(--muted); }
 
 /* Using AI: my tools as task cards; each row gives the task, then the tool and its model or setting */
-.toolkit { columns: 3 280px; column-gap: 20px; }
-.toolkit .tool-group { break-inside: avoid; margin-bottom: 20px; }
-.tool-group { display: grid; gap: 14px; padding: 18px; border: 1.5px dashed var(--faint); border-radius: 4px; }
+/* Tool cards: a grid, so cards in the same row share a height and their edges line up.
+   The first card (the longest list) spans two rows; the areas keep the reading order down each column. */
+.toolkit { display: grid; gap: 20px; }
+@media (min-width: 620px) {
+  .toolkit { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "t1 t2" "t1 t3" "t4 t5"; }
+}
+@media (min-width: 960px) {
+  .toolkit { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "t1 t2 t4" "t1 t3 t5"; }
+}
+@media (min-width: 620px) {
+  .toolkit .tool-group:nth-child(1) { grid-area: t1; }
+  .toolkit .tool-group:nth-child(2) { grid-area: t2; }
+  .toolkit .tool-group:nth-child(3) { grid-area: t3; }
+  .toolkit .tool-group:nth-child(4) { grid-area: t4; }
+  .toolkit .tool-group:nth-child(5) { grid-area: t5; }
+}
+.tool-group { display: grid; align-content: start; gap: 14px; padding: 18px; border: 1.5px dashed var(--faint); border-radius: 4px; }
 .tool-group h3 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; }
 .tool-group h3 svg { flex: none; width: 30px; height: 30px; color: var(--line); }
 .tool-group dl { margin: 0; display: grid; gap: 12px; }

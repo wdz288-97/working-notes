@@ -24,6 +24,7 @@ This repository is public. Keep anything personal or confidential out of it, inc
 
 - British spelling (organise, colour, analyse), sentence case for headings, plain words.
 - Every heading states its message ("Speed pays off only when it turns into value"), never a topic label ("Value").
+- Every page opens with its main point, the way news stories and GOV.UK pages do: readers scan the first lines of a page. The lede says what to take away, not what the page covers ("This chapter covers…"); on a chapter page it states the chapter's main point and the Key ideas list carries the rest. Start sentences with the subject, not a short run-up ("As a business intelligence analyst, I…"), which leaves words like "As a" stranded at the end of a line.
 - First person singular for Ding's practice ("I"), second person for advice to the reader ("you").
 - Explain jargon on first use, in a clause or a glossary line. Chapter 1 must work for someone who has never used an AI chat app.
 - Avoid AI writing patterns, using the humanizer skill's rules:
@@ -75,13 +76,14 @@ Rules that came out of Ding's reviews. Apply them to every new or changed senten
 - A scroll story: steps on the left, a sticky canvas on the right whose drawings assemble as you scroll. The pattern is modelled on Stitch Fix's Algorithms Tour (see References); start there when building another story like it.
 - On phones the drawing sits at the top and the step text in a fixed box below it. `fitPhoneLayout` in `site.js` measures the tallest step card on each phone and sets `--stage-h`, so the box fits every phone. Scenes scale with `transform: scale()`; zoom made them reflow.
 - The loop starts with Plan at the top left and runs clockwise.
+- In the opening figure, the three ways in stop 30px short of the loop and point at its centre. When they touched the circle, each looked as if it fed a different stage.
 
 ### Using AI hub (`ai.html`)
 
 - Collaborator figure in the head.
 - Prose sections use `sub split`: on screens 1000px and wider the heading sits in a sticky left column with the text beside it, so wide screens don't look empty.
 - The six chapter cards have icons and titles only.
-- The tools section is a set of task cards (`.toolkit`, CSS columns) and starts by saying the list is curated from Ding's own research and experience.
+- The tools section is a set of task cards (`.toolkit`) and starts by saying the list is curated from Ding's own research and experience. The cards sit in a grid, three columns on wide screens and two on tablets, so cards in the same row share a height and their edges line up. The first card, the longest, spans two rows; `grid-template-areas` in `site.css` places the rest down each column in page order. Adding or removing a card means updating those areas.
 
 ### Using AI chapters (`ai-*.html`)
 
@@ -158,6 +160,11 @@ flowchart LR
 - **Charts:** simple and labelled directly at the line ends, with no legends. Charts of opinion say so in the caption ("My view, as an illustration rather than measured data").
 - **Self-checks:** marked with ✓ and ✗ text, not colour alone. Without JavaScript the answer and explanation show as plain text.
 - **Motion:** respects `prefers-reduced-motion`. No scroll-triggered fade-ins on sections.
+- **Alignment and line breaks** (rules at the top of `site.css`):
+  - English text is left-aligned with a ragged right edge. WCAG 1.4.8 advises against justified text, and browsers don't hyphenate, so justified lines would show uneven gaps, worst on phones.
+  - Chinese text is justified, as in Chinese print. Reference lines stay left-aligned (sources lists, book author lines, the footer), because their English names would open wide gaps.
+  - `text-wrap: pretty` on paragraphs and list items stops a one-word (or one-character) last line; headings use `text-wrap: balance`. Don't fix individual line ends by hand: they move with screen width.
+  - Model names with version numbers, and short bracketed notes such as "(tag team with Gemini 4 Neon)", sit in `<span class="nowrap">` so they never split across lines.
 
 ## Markup conventions
 
@@ -255,3 +262,5 @@ flowchart LR
 | Book notes approved by Ding | The notes speak in Ding's voice |
 | Self-hosted, trimmed Noto Sans SC for Chinese | System fonts looked plain on Windows (Microsoft YaHei); Google Fonts is blocked in mainland China; trimming keeps it near 300KB |
 | Chinese as separate pages in `zh/`, not a script that swaps text | Each language has its own address to share and for search engines, and pages work without JavaScript |
+| Openings state the main point first | Several ledes listed topics, so the point only appeared below the first screen (November 2026) |
+| English ragged right, Chinese justified | Each follows its own convention. Measured in November 2026: justifying Chinese body text adds at most about 4px between characters on a phone, but up to 31px in lines of English names, hence the exceptions |
