@@ -159,36 +159,40 @@
       var cx = 220;
       var cy = 276;
       var R = 84;
-      // Each way in stops well short of the circle and points at its centre, so it reads as entering the loop
-      // as a whole. Arrows that touched the circle looked as if each one fed a different stage.
-      var WAY_END_R = 114;
-      function wayInArrow(startX, angleDeg) {
-        var a = angleDeg * Math.PI / 180;
-        var endX = cx + WAY_END_R * Math.sin(a);
-        var endY = cy - WAY_END_R * Math.cos(a);
+      // The three ways in drop into one bar, and a single arrow leads from it into Plan: whichever way the work
+      // starts, it runs the whole loop from Plan. Three separate arrows landed on three parts of the circle
+      // and looked as if each one fed a different stage.
+      var BAR_Y = 140;
+      var ENTRY_ANGLE = 310; // on the Plan arc, between its label and the top of the circle
+      var ENTRY_R = 96; // the arrow stops 12px short of the circle
+      function point(x, y) { return x.toFixed(1) + ' ' + y.toFixed(1); }
+      function entryArrow() {
+        var a = ENTRY_ANGLE * Math.PI / 180;
+        var tipX = cx + ENTRY_R * Math.sin(a);
+        var tipY = cy - ENTRY_R * Math.cos(a);
         var away = [Math.sin(a), -Math.cos(a)]; // from the tip, away from the centre
-        function point(x, y) { return x.toFixed(1) + ' ' + y.toFixed(1); }
         function wing(turn) {
           var c = Math.cos(turn);
           var s = Math.sin(turn);
-          return point(endX + 10 * (away[0] * c - away[1] * s), endY + 10 * (away[0] * s + away[1] * c));
+          return point(tipX + 10 * (away[0] * c - away[1] * s), tipY + 10 * (away[0] * s + away[1] * c));
         }
-        var pull = 40; // how far the last control point sits behind the tip, so the line arrives heading for the centre
-        var line = 'M' + point(startX, 116) + 'C' + point(startX, 150) + ' ' + point(endX + pull * away[0], endY + pull * away[1]) + ' ' + point(endX, endY);
-        return line + 'M' + wing(0.5) + 'L' + point(endX, endY) + 'L' + wing(-0.5);
+        var tip = point(tipX, tipY);
+        return 'M' + point(70, BAR_Y + 10) + 'C' + point(70, BAR_Y + 38) + ' ' + point(105, BAR_Y + 50) + ' ' + tip + 'M' + wing(0.5) + 'L' + tip + 'L' + wing(-0.5);
       }
       var ways = [
-        { icon: 'kpi', lines: say(['An owned KPI', 'moves'], ['自己负责的', '指标有变化']), cx: 70, angle: -40 },
-        { icon: 'ticket', lines: say(['Another team', 'makes a request'], ['其他团队', '提出需求']), cx: 220, angle: 0 },
-        { icon: 'idea', lines: say(['A team starts', 'an initiative'], ['团队启动', '专项项目']), cx: 370, angle: 40 }
+        { icon: 'kpi', lines: say(['An owned KPI', 'moves'], ['自己负责的', '指标有变化']), cx: 70, path: 'M70 116V' + (BAR_Y + 10) },
+        { icon: 'ticket', lines: say(['Another team', 'makes a request'], ['其他团队', '提出需求']), cx: 220, path: 'M220 116V' + BAR_Y },
+        // The bar runs from the right-hand way to the left one, with rounded corners, and turns down into the arrow.
+        { icon: 'idea', lines: say(['A team starts', 'an initiative'], ['团队启动', '专项项目']), cx: 370, path: 'M370 116V' + (BAR_Y - 10) + 'Q370 ' + BAR_Y + ' 360 ' + BAR_Y + 'H80Q70 ' + BAR_Y + ' 70 ' + (BAR_Y + 10) }
       ];
       ways.forEach(function (w) {
         onLoad(icon(w.icon, { x: w.cx - 26, y: 8, width: 52, height: 52, class: 'ico draw' }));
         var label = svgEl('text', { x: w.cx, y: 82, 'text-anchor': 'middle' });
         w.lines.forEach(function (line, j) { label.appendChild(svgEl('tspan', { x: w.cx, dy: j === 0 ? 0 : 18 }, line)); });
         onLoad(label);
-        onLoad(drawn(svgEl('path', { d: wayInArrow(w.cx, w.angle) })));
+        onLoad(drawn(svgEl('path', { d: w.path })));
       });
+      onLoad(drawn(svgEl('path', { d: entryArrow() })));
       // Read like the strip above the story: Plan top left, then clockwise through Do, Check and Act, each arc
       // ending in an arrowhead. Names sit towards the sides, clear of the arrows coming in from above.
       var ARCS = [[276, 354], [6, 84], [96, 174], [186, 264]];

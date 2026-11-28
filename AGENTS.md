@@ -76,7 +76,8 @@ Rules that came out of Ding's reviews. Apply them to every new or changed senten
 - A scroll story: steps on the left, a sticky canvas on the right whose drawings assemble as you scroll. The pattern is modelled on Stitch Fix's Algorithms Tour (see References); start there when building another story like it.
 - On phones the drawing sits at the top and the step text in a fixed box below it. `fitPhoneLayout` in `site.js` measures the tallest step card on each phone and sets `--stage-h`, so the box fits every phone. Scenes scale with `transform: scale()`; zoom made them reflow.
 - The loop starts with Plan at the top left and runs clockwise.
-- In the opening figure, the three ways in stop 30px short of the loop and point at its centre. When they touched the circle, each looked as if it fed a different stage.
+- In the opening figure, the three ways in drop into one bar and a single arrow leads into Plan, because every way in runs the whole loop from Plan. Separate arrows landed on different parts of the circle and looked as if each fed a different stage.
+- The home intro names the same three ways in, so the home page and the playbook describe the work the same way.
 
 ### Using AI hub (`ai.html`)
 
