@@ -107,7 +107,7 @@
   (function drawHeroField() {
     var svg = $('hero-field');
     if (!svg) return;
-    var icons = ['ticket', 'bars', 'person', 'sheet', 'sparkle', 'magnifier', 'book', 'database', 'calendar', 'kpi', 'monitor', 'bubble', 'clipboard', 'flow', 'idea', 'screen', 'cup', 'laptop'];
+    var icons = ['ticket', 'bars', 'person', 'sheet', 'bot', 'magnifier', 'book', 'database', 'calendar', 'kpi', 'monitor', 'bubble', 'clipboard', 'flow', 'idea', 'screen', 'cup', 'laptop'];
     var seed = 7;
     function random() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
     var n = 0;

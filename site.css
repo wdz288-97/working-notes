@@ -572,15 +572,18 @@ footer { margin-top: clamp(28px, 4vw, 40px); padding-top: 22px; border-top: 1px 
   .toolkit .tool-group:nth-child(4) { grid-area: t4; }
   .toolkit .tool-group:nth-child(5) { grid-area: t5; }
 }
-.tool-group { display: grid; align-content: start; gap: 14px; padding: 18px; border: 1.5px dashed var(--faint); border-radius: 4px; }
-.tool-group h3 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; }
-.tool-group h3 svg { flex: none; width: 30px; height: 30px; color: var(--line); }
+/* Each card reads as one unit: a solid edge and a neutral title band set it apart from the dashed lines between its rows.
+   Inside, the task (dt) is the row label and the tool comes second, because readers look up a task, not a vendor. */
+.tool-group { display: grid; align-content: start; gap: 16px; padding: 0 20px 20px; border: 1.5px solid var(--faint); border-radius: 6px; overflow: hidden; }
+.tool-group h3 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin: 0 -20px; padding: 14px 20px; background: var(--rule); border-bottom: 1.5px solid var(--faint); }
+.tool-group h3 svg { flex: none; width: 32px; height: 32px; color: var(--ink); }
 .tool-group dl { margin: 0; display: grid; gap: 12px; }
 .tool-group dl div { display: grid; gap: 2px; padding-top: 12px; border-top: 1px dashed var(--faint); }
-.tool-group dt { font-size: 0.9rem; color: var(--muted); }
+.tool-group dl div:first-child { padding-top: 0; border-top: 0; }
+.tool-group dt { font-size: 0.98rem; font-weight: 600; color: var(--ink); }
 .tool-group dd { margin: 0; display: grid; gap: 4px; }
 .tool-opt { display: grid; gap: 1px; }
-.tool-opt b { color: var(--ink); font-weight: 600; }
+.tool-opt b { color: var(--ink); font-weight: 400; }
 .tool-opt > span { font-size: 0.92rem; color: var(--text); }
 .tool-or { font-family: var(--font-note); font-style: italic; font-size: 0.88rem; color: var(--muted); }
 .tool-note { font-size: 0.9rem; color: var(--muted); }

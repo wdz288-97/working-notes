@@ -83,7 +83,7 @@ Rules that came out of Ding's reviews. Apply them to every new or changed senten
 - Collaborator figure in the head.
 - Prose sections use `sub split`: on screens 1000px and wider the heading sits in a sticky left column with the text beside it, so wide screens don't look empty.
 - The six chapter cards have icons and titles only.
-- The tools section is a set of task cards (`.toolkit`) and starts by saying the list is curated from Ding's own research and experience. The cards sit in a grid, three columns on wide screens and two on tablets, so cards in the same row share a height and their edges line up. The first card, the longest, spans two rows; `grid-template-areas` in `site.css` places the rest down each column in page order. Adding or removing a card means updating those areas.
+- The tools section is a set of task cards (`.toolkit`) and starts by saying the list is curated from Ding's own research and experience. The cards sit in a grid, three columns on wide screens and two on tablets, so cards in the same row share a height and their edges line up. The first card, the longest, spans two rows; `grid-template-areas` in `site.css` places the rest down each column in page order. Adding or removing a card means updating those areas. Each card has a solid edge and a neutral grey title band, so it reads apart from the dashed lines between its rows. Inside, the task is the bold row label and the tool comes second in regular weight, because readers look up a task. Cards don't get a colour each: colour already carries meaning on this site.
 
 ### Using AI chapters (`ai-*.html`)
 
@@ -154,6 +154,7 @@ flowchart LR
   Don't use colour for decoration.
 - **Drawings:**
   - Inline SVG built from the `icons.svg` sprite. Strokes use `currentColor`, so they follow the theme.
+  - AI is drawn as a robot head (`i-bot`), the usual pictogram for an AI assistant; it pairs with the person icon (`i-person`) for "you". It replaced a sparkle in November 2026, which didn't read clearly as AI.
   - Opening drawings draw in once on load (`.onload`, staggered with `--i`). Everything else is static: the review loop in chapter 3 and the pipeline in chapter 6 were made static on purpose.
   - Labels inside drawings use `aria-label` on the SVG, not `<title>`, so no hover tooltips appear.
   - Labels must not touch lines. Check with `getBBox()` overlap tests after any change.
