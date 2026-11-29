@@ -218,6 +218,9 @@ footer { margin-top: clamp(28px, 4vw, 40px); padding-top: 22px; border-top: 1px 
 .loop-steps li { padding: 5px 0; border: 1.5px solid var(--faint); border-radius: 3px; text-align: center; font-size: 0.85em; font-weight: 600; color: var(--muted); transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease); }
 .loop-steps li.done { border-color: var(--line); color: var(--ink); }
 .loop-steps li.current { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+/* Each box jumps to the first step of its stage (site.js) */
+.loop-steps li.is-jump { cursor: pointer; }
+.loop-steps li.is-jump:not(.current):hover { border-color: var(--accent); color: var(--accent); }
 .loop-again { flex: none; width: 22px; height: 22px; color: var(--muted); }
 .loop-note { font-size: 0.9em; color: var(--text); }
 .loop-note b { color: var(--ink); font-weight: 600; }

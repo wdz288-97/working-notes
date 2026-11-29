@@ -159,40 +159,25 @@
       var cx = 220;
       var cy = 276;
       var R = 84;
-      // The three ways in drop into one bar, and a single arrow leads from it into Plan: whichever way the work
-      // starts, it runs the whole loop from Plan. Three separate arrows landed on three parts of the circle
-      // and looked as if each one fed a different stage.
-      var BAR_Y = 140;
-      var ENTRY_ANGLE = 310; // on the Plan arc, between its label and the top of the circle
-      var ENTRY_R = 96; // the arrow stops 12px short of the circle
-      function point(x, y) { return x.toFixed(1) + ' ' + y.toFixed(1); }
-      function entryArrow() {
-        var a = ENTRY_ANGLE * Math.PI / 180;
-        var tipX = cx + ENTRY_R * Math.sin(a);
-        var tipY = cy - ENTRY_R * Math.cos(a);
-        var away = [Math.sin(a), -Math.cos(a)]; // from the tip, away from the centre
-        function wing(turn) {
-          var c = Math.cos(turn);
-          var s = Math.sin(turn);
-          return point(tipX + 10 * (away[0] * c - away[1] * s), tipY + 10 * (away[0] * s + away[1] * c));
-        }
-        var tip = point(tipX, tipY);
-        return 'M' + point(70, BAR_Y + 10) + 'C' + point(70, BAR_Y + 38) + ' ' + point(105, BAR_Y + 50) + ' ' + tip + 'M' + wing(0.5) + 'L' + tip + 'L' + wing(-0.5);
-      }
       var ways = [
-        { icon: 'kpi', lines: say(['An owned KPI', 'moves'], ['自己负责的', '指标有变化']), cx: 70, path: 'M70 116V' + (BAR_Y + 10) },
-        { icon: 'ticket', lines: say(['Another team', 'makes a request'], ['其他团队', '提出需求']), cx: 220, path: 'M220 116V' + BAR_Y },
-        // The bar runs from the right-hand way to the left one, with rounded corners, and turns down into the arrow.
-        { icon: 'idea', lines: say(['A team starts', 'an initiative'], ['团队启动', '专项项目']), cx: 370, path: 'M370 116V' + (BAR_Y - 10) + 'Q370 ' + BAR_Y + ' 360 ' + BAR_Y + 'H80Q70 ' + BAR_Y + ' 70 ' + (BAR_Y + 10) }
+        { icon: 'kpi', lines: say(['An owned KPI', 'moves'], ['自己负责的', '指标有变化']), cx: 70 },
+        { icon: 'ticket', lines: say(['Another team', 'makes a request'], ['其他团队', '提出需求']), cx: 220 },
+        { icon: 'idea', lines: say(['A team starts', 'an initiative'], ['团队启动', '专项项目']), cx: 370 }
       ];
       ways.forEach(function (w) {
         onLoad(icon(w.icon, { x: w.cx - 26, y: 8, width: 52, height: 52, class: 'ico draw' }));
         var label = svgEl('text', { x: w.cx, y: 82, 'text-anchor': 'middle' });
         w.lines.forEach(function (line, j) { label.appendChild(svgEl('tspan', { x: w.cx, dy: j === 0 ? 0 : 18 }, line)); });
         onLoad(label);
-        onLoad(drawn(svgEl('path', { d: w.path })));
       });
-      onLoad(drawn(svgEl('path', { d: entryArrow() })));
+      // The three ways in sit above one wide, open arrowhead that points down into the loop. A single shape for
+      // all three reads as entering the loop as a whole; separate arrows landed on different parts of the circle
+      // and looked as if each one fed a different stage. It is dotted, so it guides the eye without competing with
+      // the loop's solid arrows; a dotted line can't use the draw-in effect, so it fades in instead.
+      var intoLoop = svgEl('path', { class: 'ico', d: 'M40 124L220 172L400 124' });
+      intoLoop.style.strokeWidth = '2.5';
+      intoLoop.style.strokeDasharray = '0.5 7';
+      onLoad(intoLoop);
       // Read like the strip above the story: Plan top left, then clockwise through Do, Check and Act, each arc
       // ending in an arrowhead. Names sit towards the sides, clear of the arrows coming in from above.
       var ARCS = [[276, 354], [6, 84], [96, 174], [186, 264]];
@@ -509,6 +494,16 @@
       var end = i + 1 < steps.length ? steps[i + 1].getBoundingClientRect().top + window.scrollY : top + steps[i].offsetHeight;
       window.scrollTo({ top: top + (end - top) * (0.7 / BUILD_SPEED) - window.innerHeight * TRIGGER, behavior: behavior });
     }
+    // The Plan, Do, Check and Act boxes above the drawing jump to the first step of that stage, landing where Back
+    // and Next land. The strip sits inside the drawing, which screen readers skip, so the boxes serve pointers and
+    // touch; keyboard users have Back and Next in every card, and the side rail on wide screens.
+    var stepStages = steps.map(function (step) { return Number(step.getAttribute('data-stage')); });
+    each(loopItems, function (li, stageIndex) {
+      var target = stepStages.indexOf(stageIndex);
+      if (target < 0) return;
+      li.classList.add('is-jump');
+      li.addEventListener('click', function () { scrollToStep(target); });
+    });
     steps.forEach(function (step, i) {
       var card = step.querySelector('.step-card');
       var bar = htmlEl('span', { class: 'card-progress', 'aria-hidden': 'true' });
@@ -626,7 +621,8 @@
       each(loopItems, function (li, i) {
         var done = stageIndex === 4 || (stageIndex >= 0 && i < stageIndex);
         var current = stageIndex === 4 ? i === 0 : i === stageIndex;
-        li.className = current ? 'current' : done ? 'done' : '';
+        li.classList.toggle('current', current);
+        li.classList.toggle('done', done && !current);
       });
       var name;
       var purpose;
